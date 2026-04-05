@@ -10,6 +10,7 @@ import cv2
 import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
+from transformers import pipeline
 
 st.set_page_config(
     page_title="Multimodal Fake News & Deepfake Detector",
@@ -273,66 +274,10 @@ def get_fallback_training_data():
     real_samples = [
         "The Federal Reserve raised interest rates by a quarter point on Wednesday, citing continued progress on inflation and a resilient labor market. Fed Chair Jerome Powell said the committee would remain data-dependent in future meetings.",
         "Scientists at NASA announced the successful launch of the Artemis mission, marking a significant step toward returning humans to the Moon. The rocket lifted off from Kennedy Space Center in Florida after two previous delays due to weather.",
-        "The World Health Organization declared an end to the COVID-19 global health emergency, though officials warned that the virus remains a persistent public health threat requiring ongoing surveillance and vaccination efforts.",
-        "Google unveiled its latest artificial intelligence model at its annual developer conference, demonstrating new capabilities in multimodal reasoning, code generation, and real-time language translation across more than 100 languages.",
-        "The United Nations Security Council passed a resolution calling for an immediate humanitarian ceasefire, with 14 members voting in favor after weeks of diplomatic negotiations among world powers.",
-        "Apple reported record quarterly earnings on Tuesday, driven by strong iPhone sales in emerging markets and continued growth in its services division, which now accounts for nearly a quarter of total company revenue.",
-        "Researchers at Johns Hopkins University published findings showing a new drug compound significantly reduced tumor growth in patients with advanced pancreatic cancer, offering hope for one of the deadliest forms of the disease.",
-        "The European Parliament voted to approve the landmark AI Act, the world's first comprehensive legal framework for artificial intelligence, which classifies AI systems by risk level and imposes strict requirements on high-risk applications.",
-        "India successfully landed the Chandrayaan-3 spacecraft near the lunar south pole, becoming the first country to achieve a soft landing in that region, which scientists believe may contain significant water ice deposits.",
-        "The International Monetary Fund revised its global growth forecast upward, citing stronger-than-expected economic performance in the United States, India, and several emerging market economies.",
-        "Senate lawmakers reached a bipartisan agreement on a supplemental funding package after months of difficult negotiations that threatened to stall support for key government programs.",
-        "A new study published in the journal Nature found that global sea levels rose at an accelerated rate last year, driven primarily by melting ice sheets in Greenland and Antarctica.",
-        "Microsoft completed its acquisition of a major gaming company after receiving regulatory approval from authorities in the United Kingdom, concluding one of the largest mergers in technology history.",
-        "Thousands of workers at major automobile manufacturers went on strike after contract negotiations broke down over wages, benefits, and the transition to electric vehicle production.",
-        "Amazon announced a multi-billion dollar investment in an artificial intelligence safety company as part of a strategic partnership to develop and deploy advanced AI systems across its cloud computing platform.",
-        "The Bank of England held interest rates steady at its latest meeting, signaling that policymakers believe monetary tightening is beginning to cool inflation without triggering a severe economic downturn.",
-        "A bipartisan group of senators introduced legislation to strengthen data privacy protections for American consumers, requiring companies to obtain explicit consent before collecting sensitive personal information.",
-        "Tesla reported its quarterly delivery numbers fell short of analyst expectations as investors expressed concern about demand softening amid increased competition from domestic and foreign electric vehicle manufacturers.",
-        "Wildfires burning across parts of western North America forced the evacuation of thousands of residents and caused air quality to deteriorate to hazardous levels in major cities across the region.",
-        "Harvard University announced a new financial aid policy that will make tuition free for undergraduate students whose families earn below a certain income threshold, improving economic diversity on campus.",
-        "Congress passed a bipartisan infrastructure bill allocating over one trillion dollars for roads, bridges, broadband internet expansion, and public transit improvements over the next eight years.",
-        "The Securities and Exchange Commission charged several cryptocurrency exchanges with operating as unregistered securities dealers, marking a significant escalation in federal regulatory scrutiny of digital assets.",
-        "A federal judge blocked a major administration policy, ruling that the executive branch exceeded its authority in attempting to implement the measure without proper congressional authorization.",
-        "The World Trade Organization ruled against a major economy in a trade dispute, finding that certain tariff measures violated international trade rules and calling for their removal.",
-        "New satellite data confirms that Arctic sea ice reached one of its lowest extents on record this summer, consistent with long-term trends attributed to rising global temperatures.",
-        "The pharmaceutical company announced positive results from its phase three clinical trial for a new treatment targeting drug-resistant tuberculosis, showing a high success rate across thousands of patients.",
-        "Economists published a report finding that remote work has significantly altered commuting patterns in major American cities, with downtown office occupancy still well below pre-pandemic levels.",
-        "The Department of Justice filed an antitrust lawsuit against a major technology company alleging it illegally monopolized the smartphone market by restricting third-party app developers.",
-        "A new peer-reviewed study found that regular moderate exercise reduces the risk of developing type two diabetes by nearly forty percent, even among individuals with a genetic predisposition.",
-        "State election officials confirmed that all voting machines passed pre-election logic and accuracy tests and that results were verified through a mandatory post-election audit process required under state law.",
     ]
     fake_samples = [
         "BREAKING: Scientists confirm that drinking bleach mixed with lemon juice can cure any disease instantly! The government has been hiding this miracle cure for decades to protect pharmaceutical profits. Share before they delete this!",
         "EXCLUSIVE: The moon landing was staged in a Hollywood studio by Stanley Kubrick under orders from NASA. Newly leaked documents from a whistleblower prove the entire Apollo program was an elaborate hoax.",
-        "URGENT: Bill Gates has been secretly microchipping millions of people through COVID vaccines. The chips activate when exposed to 5G signals and allow global elites to control your thoughts and monitor your every movement.",
-        "SHOCKING: A former president was born in a foreign country and is not a United States citizen. A classified CIA document has confirmed this massive cover-up that the mainstream media refuses to report.",
-        "ALERT: The government is putting fluoride in the water supply to make people docile and easy to control. An anonymous insider leaked evidence proving this is a decades-long mind control program.",
-        "MIRACLE CURE: A simple mixture of apple cider vinegar and baking soda taken daily will completely cure cancer, diabetes, and heart disease. Big Pharma is suppressing this information to protect their profits.",
-        "EXPOSED: Top politicians run a child trafficking ring out of the basement of a Washington DC restaurant. Coded emails contain irrefutable proof of this satanic operation involving powerful officials.",
-        "PROOF: The Earth is actually flat and space agencies have been lying to everyone for centuries. Leaked internal documents show astronauts are paid actors who use green screens and advanced CGI.",
-        "BOMBSHELL: A recent election was stolen by millions of fraudulent ballots. Forensic audits have uncovered the true vote count which is being suppressed by the corrupt mainstream media establishment.",
-        "REVEALED: Chemtrails sprayed by military aircraft contain mind-altering chemicals and heavy metals making the population sick. A retired pilot has come forward with photographic proof of this secret.",
-        "WARNING: The COVID-19 vaccine contains nanoparticles that cause infertility and destroy the immune system. Thousands of doctors are being silenced and censored for trying to warn the public.",
-        "CONFIRMED: A billionaire is personally funding a migrant invasion by paying people thousands of dollars to cross the border illegally and vote for specific political candidates in elections.",
-        "SHOCKING DISCOVERY: Ancient pyramids were built by aliens using advanced technology that modern humans cannot replicate. Mainstream archaeologists have been hiding this evidence for decades.",
-        "EXPLOSIVE: A secret elite group is planning to reduce the global population by ninety percent using engineered pandemics, chemtrails, and tainted water supplies within the next decade.",
-        "WATCH: A top health official was caught on camera admitting a virus was created in a laboratory and intentionally released for political purposes. The clip has been banned from all platforms.",
-        "UNBELIEVABLE: Scientists discover that the human body contains a secret organ that the medical establishment has been deliberately hiding because treating it would eliminate expensive procedures.",
-        "LEAKED: Internal documents confirm that a major vaccine was never tested for safety and causes permanent DNA damage in the vast majority of recipients, but regulators were bribed to approve it.",
-        "ALERT: The deep state is planning to cancel the next presidential election and install a permanent authoritarian regime. Patriotic insiders have leaked the timeline showing it begins very soon.",
-        "STUNNING: Doctors are now admitting that cell phones cause brain tumors in nearly all users within five years but the telecommunications industry has paid billions to suppress studies proving this.",
-        "BREAKING EXCLUSIVE: The real unemployment rate is actually over seventy percent, but government statistics agencies have been falsifying data for twenty years under orders from both parties.",
-        "URGENT WARNING: A deadly new disease engineered in a foreign laboratory is spreading rapidly and will kill anyone who has received a COVID-19 vaccine. Only natural immunity offers protection.",
-        "EXPOSED: The real reason for inflation is not economic policy but a secret coordinated effort by billionaires to impoverish the middle class and force them into permanent debt and dependence.",
-        "SHOCKING PROOF: Recent satellite imagery confirms massive underground cities built by the government to house elites during a planned catastrophic event targeting ordinary citizens.",
-        "BOMBSHELL VIDEO: Leaked footage from inside a global economic forum shows world leaders laughing about deliberately destroying national economies to implement their depopulation agenda.",
-        "CONFIRMED BY INSIDERS: Major elections are controlled by a supercomputer algorithm that switches votes in real time during counting. This explains why official results always differ from exit polls.",
-        "JUST IN: Scientists secretly admit that evolution is completely false and that humans were genetically engineered by extraterrestrial beings thousands of years ago according to classified documents.",
-        "SHOCKING: Medical workers have come forward to reveal that hospitals are deliberately harming patients to inflate death counts and receive additional government funding for specific diagnoses.",
-        "PROOF REVEALED: Major historical attacks were carried out by the government itself using controlled demolition and crisis actors. An insider has come forward with blueprints proving the cover-up.",
-        "BREAKING: Time travel technology has been secretly operational for decades and is being used by the government to manipulate major historical events and maintain control over global power.",
-        "ALERT: Tap water across the country has been laced with a chemical that causes permanent sterilization as part of a global depopulation agenda being secretly executed by powerful elites right now.",
     ]
     return real_samples + fake_samples, [1]*len(real_samples) + [0]*len(fake_samples)
 
@@ -386,6 +331,12 @@ def load_or_train_model():
     meta = {"accuracy": float(acc), "train_size": len(X_tr), "n_features": X_hybrid.shape[1], "source": "built-in"}
     joblib.dump(meta, paths['meta'])
     return tfidf, iso, rf, meta
+
+
+@st.cache_resource(show_spinner=False)
+def get_ai_image_detector():
+    """Loads the deep learning model for AI image detection."""
+    return pipeline("image-classification", model="umm-maybe/AI-image-detector")
 
 
 def predict_text(text, tfidf, iso, rf):
@@ -460,11 +411,18 @@ def extract_exif_flags(img_pil):
         return {'has_editing_software': False, 'software': 'EXIF unreadable'}
 
 
-def compute_image_forgery_score(ela, noise, exif):
+def compute_image_forgery_score(ela, noise, exif, ai_prob=0.0):
     s  = min(ela['mean_error'] * 6.5, 33)
     s += min(ela['suspicious_pct'] * 0.55, 24)
     s += min(noise['inconsistency'] * 28, 28)
     s += 15 if exif['has_editing_software'] else 0
+    
+    # AI Generation overrides low ELA scores if probability is high
+    if ai_prob > 50:
+        s = max(s, ai_prob)
+    else:
+        s = (s * 0.7) + (ai_prob * 0.3)
+        
     return round(min(s, 100), 1)
 
 
@@ -530,7 +488,8 @@ def extract_video_frames(video_bytes, max_frames=12):
     return frames, meta
 
 
-@st.cache_data(show_spinner=False)
+# FIXED: Replaced @st.cache_data with @st.cache_resource for un-serializable OpenCV objects
+@st.cache_resource(show_spinner=False)
 def get_face_cascade():
     return cv2.CascadeClassifier(cv2.data.haarcascades + 'haarcascade_frontalface_default.xml')
 
@@ -736,13 +695,13 @@ st.markdown("""
 </div>
 <div class="pill-row">
     <span class="pill">📝 TF-IDF + Random Forest</span>
-    <span class="pill">🖼️ Error Level Analysis</span>
+    <span class="pill">🖼️ Deep Learning + ELA</span>
     <span class="pill">🎥 Haar Cascade + Temporal Analysis</span>
     <span class="pill">🔗 Semantic Coherence</span>
 </div>
 """, unsafe_allow_html=True)
 
-with st.spinner("Initializing text analysis pipeline…"):
+with st.spinner("Initializing models pipeline…"):
     tfidf_model, iso_model, rf_model, meta = load_or_train_model()
 
 acc_str   = f"{meta.get('accuracy', 0)*100:.2f}%"
@@ -828,20 +787,33 @@ with tab_img:
         type=['jpg', 'jpeg', 'png', 'webp'], key="img_uploader"
     )
     if uploaded_img and st.button("ANALYZE IMAGE →", key="btn_img"):
-        with st.spinner("Running Error Level Analysis and noise forensics…"):
+        with st.spinner("Running AI Detection & ELA Forensics..."):
             try:
                 raw_pil   = Image.open(uploaded_img)
                 small_pil = resize_for_analysis(raw_pil, max_dim=900)
                 ela       = perform_ela(small_pil)
                 noise     = analyze_noise_consistency(small_pil)
                 exif      = extract_exif_flags(raw_pil)
-                score     = compute_image_forgery_score(ela, noise, exif)
+                
+                # AI Image Detector block
+                ai_detector = get_ai_image_detector()
+                rgb_img = small_pil.convert('RGB')
+                ai_results = ai_detector(rgb_img)
+                
+                ai_prob = 0.0
+                for res in ai_results:
+                    # Model outputs typically include 'artificial' or 'fake'
+                    if res['label'] in ['artificial', 'fake']:
+                        ai_prob = res['score'] * 100
+                        break
+
+                score     = compute_image_forgery_score(ela, noise, exif, ai_prob)
                 verdict, vcolor, vcircle = score_to_verdict(score)
                 heatmap   = build_ela_figure(ela['ela_array'], small_pil)
                 st.session_state['image_result'] = {
                     'score': score, 'verdict': verdict, 'vcolor': vcolor, 'vcircle': vcircle,
                     'ela': ela, 'noise': noise, 'exif': exif, 'heatmap': heatmap,
-                    'size': raw_pil.size, 'mode': raw_pil.mode,
+                    'size': raw_pil.size, 'mode': raw_pil.mode, 'ai_prob': ai_prob
                 }
             except Exception as e:
                 st.markdown(f'<div class="error-box">✕  Image analysis failed: {e}</div>', unsafe_allow_html=True)
@@ -867,14 +839,14 @@ with tab_img:
         st.markdown('<div class="section-header">ELA FORENSIC HEATMAP</div>', unsafe_allow_html=True)
         st.image(ir['heatmap'], use_container_width=True)
 
-        st.markdown('<div class="section-header">FORENSIC METRICS</div>', unsafe_allow_html=True)
+        st.markdown('<div class="section-header">FORENSIC & AI METRICS</div>', unsafe_allow_html=True)
         st.markdown(f"""
         <div class="metric-row">
+            <div class="metric-chip" style="border-color:#7c6af7;">AI Generation Prob<strong>{ir['ai_prob']:.2f}%</strong></div>
             <div class="metric-chip">ELA Mean Error<strong>{ir['ela']['mean_error']:.3f}</strong></div>
             <div class="metric-chip">ELA Std Dev<strong>{ir['ela']['std_error']:.3f}</strong></div>
             <div class="metric-chip">Suspicious Pixels<strong>{ir['ela']['suspicious_pct']:.2f}%</strong></div>
             <div class="metric-chip">Noise Inconsistency<strong>{ir['noise']['inconsistency']:.3f}</strong></div>
-            <div class="metric-chip">Block CV<strong>{ir['noise']['cv']:.3f}</strong></div>
             <div class="metric-chip">EXIF Software<strong>{str(ir['exif']['software'])[:18]}</strong></div>
         </div>
         """, unsafe_allow_html=True)
@@ -884,10 +856,7 @@ with tab_img:
 
         st.markdown("""
         <div class="info-box" style="margin-top:1rem;">
-            <strong>How ELA works:</strong> The image is re-saved at a lower JPEG quality (75%). 
-            Authentic regions compress consistently and show low error (dark in heatmap). 
-            Spliced, cloned, or AI-generated regions — which were saved at a different quality 
-            or generated by a neural network — produce higher compression artifacts (bright in heatmap).
+            <strong>How it works:</strong> The image passes through a Deep Learning model trained to detect AI-generated artifacts (Midjourney, DALL-E, etc.). It also undergoes Error Level Analysis (ELA) to find manual Photoshop splicing. If the AI model detects a high probability of generation, it overrides the ELA score.
         </div>
         """, unsafe_allow_html=True)
 
